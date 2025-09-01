@@ -3,27 +3,44 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { passwordSchema } from './validation';
-import { sendEmail } from './email';
+import {
+	sendEmail,
+	getVerificationEmailTemplate,
+	getPasswordResetEmailTemplate,
+} from './email';
+import { config } from './config';
+import { user, session, account, verification } from '@/db/schema';
 
 export const auth = betterAuth({
+	secret: config.BETTER_AUTH_SECRET,
 	database: drizzleAdapter(db, {
 		provider: 'pg',
+		schema: {
+			user,
+			session,
+			account,
+			verification,
+		},
 	}),
 
 	socialProviders: {
 		google: {
-			clientId: process.env.GOOGLE_CLIENT_ID as string,
-			clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+			clientId: config.GOOGLE_CLIENT_ID!,
+			clientSecret: config.GOOGLE_CLIENT_SECRET!,
+			accessType: 'offline',
+			prompt: 'select_account consent',
 		},
 	},
 	emailAndPassword: {
 		enabled: true,
 		// requireEmailVerification: true, // Only if you want to block login completely
 		async sendResetPassword({ user, url }) {
+			const { html, text } = getPasswordResetEmailTemplate(url, user.name);
 			await sendEmail({
 				to: user.email,
-				subject: 'Reset your password',
-				text: `Click the link to reset your password: ${url}`,
+				subject: 'Reset your Expensia password',
+				html,
+				text,
 			});
 		},
 	},
@@ -31,10 +48,12 @@ export const auth = betterAuth({
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
 		async sendVerificationEmail({ user, url }) {
+			const { html, text } = getVerificationEmailTemplate(url, user.name);
 			await sendEmail({
 				to: user.email,
-				subject: 'Verify your email',
-				text: `Click the link to verify your email: ${url}`,
+				subject: 'Verify your Expensia account',
+				html,
+				text,
 			});
 		},
 	},

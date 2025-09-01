@@ -12,6 +12,9 @@ import {
 } from '@/components/ui/popover';
 import Logo from '../logo';
 import { ThemeSwitcher } from '../theme-switcher';
+import { auth } from '@/lib/auth';
+import { headers } from 'next/headers';
+import Link from 'next/link';
 
 // Navigation links array to be used in both desktop and mobile menus
 const navigationLinks = [
@@ -21,7 +24,10 @@ const navigationLinks = [
 	{ href: '#', label: 'About' },
 ];
 
-export default function Navbar() {
+export default async function Navbar() {
+	const session = await auth.api.getSession({
+		headers: await headers(),
+	});
 	return (
 		<header className='border-b px-4 md:px-6'>
 			<div className='flex h-16 items-center justify-between gap-4'>
@@ -101,12 +107,22 @@ export default function Navbar() {
 				</div>
 				{/* Right side */}
 				<div className='flex items-center gap-3'>
-					<Button asChild variant='ghost' size='sm' className='text-sm'>
-						<a href='/sign-in'>Sign In</a>
-					</Button>
-					<Button asChild size='sm' className='text-sm'>
-						<a href='/sign-up'>Get Started</a>
-					</Button>
+					{session ? (
+						<div className='flex items-center gap-2'>
+							<Button asChild variant='ghost' size='sm' className='text-sm'>
+								<Link href='/dashboard'>Dashboard</Link>
+							</Button>
+						</div>
+					) : (
+						<>
+							<Button asChild variant='ghost' size='sm' className='text-sm'>
+								<Link href='/sign-in'>Sign In</Link>
+							</Button>
+							<Button asChild size='sm' className='text-sm'>
+								<Link href='/sign-up'>Get Started</Link>
+							</Button>
+						</>
+					)}
 					<ThemeSwitcher />
 				</div>
 			</div>

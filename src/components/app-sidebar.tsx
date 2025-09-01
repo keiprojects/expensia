@@ -1,181 +1,209 @@
-"use client"
+'use client';
 
-import * as React from "react"
+import * as React from 'react';
 import {
-  IconCamera,
-  IconChartBar,
-  IconDashboard,
-  IconDatabase,
-  IconFileAi,
-  IconFileDescription,
-  IconFileWord,
-  IconFolder,
-  IconHelp,
-  IconInnerShadowTop,
-  IconListDetails,
-  IconReport,
-  IconSearch,
-  IconSettings,
-  IconUsers,
-} from "@tabler/icons-react"
+	AudioWaveform,
+	BookOpen,
+	Bot,
+	Command,
+	Frame,
+	GalleryVerticalEnd,
+	Map,
+	PieChart,
+	Settings2,
+	SquareTerminal,
+	Wallet,
+	TrendingUp,
+	CreditCard,
+	Receipt,
+	BarChart3,
+	Home,
+} from 'lucide-react';
 
-import { NavDocuments } from "@/components/nav-documents"
-import { NavMain } from "@/components/nav-main"
-import { NavSecondary } from "@/components/nav-secondary"
-import { NavUser } from "@/components/nav-user"
+import { NavMain } from '@/components/nav-main';
+
+import { NavUser } from '@/components/nav-user';
+
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar"
+	Sidebar,
+	SidebarContent,
+	SidebarFooter,
+	SidebarHeader,
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+	SidebarRail,
+} from '@/components/ui/sidebar';
+import { IconInnerShadowTop } from '@tabler/icons-react';
+import { NavProjects } from './nav-projects';
+import Link from 'next/link';
 
+// This is sample data.
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-  navMain: [
-    {
-      title: "Dashboard",
-      url: "#",
-      icon: IconDashboard,
-    },
-    {
-      title: "Lifecycle",
-      url: "#",
-      icon: IconListDetails,
-    },
-    {
-      title: "Analytics",
-      url: "#",
-      icon: IconChartBar,
-    },
-    {
-      title: "Projects",
-      url: "#",
-      icon: IconFolder,
-    },
-    {
-      title: "Team",
-      url: "#",
-      icon: IconUsers,
-    },
-  ],
-  navClouds: [
-    {
-      title: "Capture",
-      icon: IconCamera,
-      isActive: true,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Proposal",
-      icon: IconFileDescription,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-    {
-      title: "Prompts",
-      icon: IconFileAi,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
-    },
-  ],
-  navSecondary: [
-    {
-      title: "Settings",
-      url: "#",
-      icon: IconSettings,
-    },
-    {
-      title: "Get Help",
-      url: "#",
-      icon: IconHelp,
-    },
-    {
-      title: "Search",
-      url: "#",
-      icon: IconSearch,
-    },
-  ],
-  documents: [
-    {
-      name: "Data Library",
-      url: "#",
-      icon: IconDatabase,
-    },
-    {
-      name: "Reports",
-      url: "#",
-      icon: IconReport,
-    },
-    {
-      name: "Word Assistant",
-      url: "#",
-      icon: IconFileWord,
-    },
-  ],
-}
+	user: {
+		id: '1',
+		name: 'shadcn',
+		email: 'm@example.com',
+		emailVerified: true,
+		createdAt: new Date(),
+		updatedAt: new Date(),
+		image: '/shadcn.jpg',
+	},
+	teams: [
+		{
+			name: 'Acme Inc',
+			logo: GalleryVerticalEnd,
+			plan: 'Enterprise',
+		},
+		{
+			name: 'Acme Corp.',
+			logo: AudioWaveform,
+			plan: 'Startup',
+		},
+		{
+			name: 'Evil Corp.',
+			logo: Command,
+			plan: 'Free',
+		},
+	],
+	navMain: [
+		{
+			title: 'Accounts',
+			url: '/dashboard/accounts',
+			icon: Wallet,
+			items: [
+				{
+					title: 'All Accounts',
+					url: '/dashboard/accounts',
+				},
+				{
+					title: 'Regular Accounts',
+					url: '/dashboard/accounts?type=REGULAR',
+				},
+				{
+					title: 'Savings',
+					url: '/dashboard/accounts?type=SAVINGS',
+				},
+				{
+					title: 'Credit Cards',
+					url: '/dashboard/accounts?type=CREDIT',
+				},
+			],
+		},
+		{
+			title: 'Transactions',
+			url: '/dashboard/transactions',
+			icon: Receipt,
+			items: [
+				{
+					title: 'All Transactions',
+					url: '/dashboard/transactions',
+				},
+				{
+					title: 'Income',
+					url: '/dashboard/transactions?type=income',
+				},
+				{
+					title: 'Expenses',
+					url: '/dashboard/transactions?type=expense',
+				},
+				{
+					title: 'Transfers',
+					url: '/dashboard/transactions?type=transfer',
+				},
+			],
+		},
+		{
+			title: 'Reports',
+			url: '/dashboard/reports',
+			icon: BarChart3,
+			items: [
+				{
+					title: 'Net Worth',
+					url: '/dashboard/reports/net-worth',
+				},
+				{
+					title: 'Cash Flow',
+					url: '/dashboard/reports/cash-flow',
+				},
+				{
+					title: 'Budget Analysis',
+					url: '/dashboard/reports/budget',
+				},
+				{
+					title: 'Account Trends',
+					url: '/dashboard/reports/trends',
+				},
+			],
+		},
+		{
+			title: 'Settings',
+			url: '/dashboard/settings',
+			icon: Settings2,
+			items: [
+				{
+					title: 'Profile',
+					url: '/dashboard/settings/profile',
+				},
+				{
+					title: 'Categories',
+					url: '/dashboard/settings/categories',
+				},
+				{
+					title: 'Security',
+					url: '/dashboard/settings/security',
+				},
+				{
+					title: 'Preferences',
+					url: '/dashboard/settings/preferences',
+				},
+			],
+		},
+	],
+	projects: [
+		{
+			name: 'Quick Actions',
+			url: '/dashboard/quick-actions',
+			icon: SquareTerminal,
+		},
+		{
+			name: 'Budget Goals',
+			url: '/dashboard/budgets',
+			icon: PieChart,
+		},
+		{
+			name: 'Financial Health',
+			url: '/dashboard/health',
+			icon: TrendingUp,
+		},
+	],
+};
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  return (
-    <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
-            >
-              <a href="#">
-                <IconInnerShadowTop className="!size-5" />
-                <span className="text-base font-semibold">Acme Inc.</span>
-              </a>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={data.navMain} />
-        <NavDocuments items={data.documents} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
-      </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={data.user} />
-      </SidebarFooter>
-    </Sidebar>
-  )
+	return (
+		<Sidebar collapsible='icon' {...props}>
+			<SidebarHeader>
+				<SidebarMenu>
+					<SidebarMenuItem>
+						<SidebarMenuButton
+							asChild
+							className='data-[slot=sidebar-menu-button]:!p-1.5'>
+							<Link href='/dashboard'>
+								<IconInnerShadowTop className='!size-5' />
+								<span className='text-base font-semibold'>Expensia</span>
+							</Link>
+						</SidebarMenuButton>
+					</SidebarMenuItem>
+				</SidebarMenu>
+			</SidebarHeader>
+			<SidebarContent>
+				<NavMain items={data.navMain} />
+				<NavProjects projects={data.projects} />
+			</SidebarContent>
+			<SidebarFooter>
+				<NavUser user={data.user} />
+			</SidebarFooter>
+			<SidebarRail />
+		</Sidebar>
+	);
 }

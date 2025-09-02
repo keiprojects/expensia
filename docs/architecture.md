@@ -835,27 +835,46 @@ export class AccountService {
 
 ## Unified Project Structure
 
+**Note**: This project has been refactored to follow enterprise-grade architecture patterns. For the complete detailed structure including the new feature-based organization, shared utilities, and consolidated test structure, see the dedicated [Project Structure Documentation](./architecture/unified-project-structure.md).
+
+### High-Level Overview
 ```
 expensia/
 ├── .github/                      # CI/CD workflows
 ├── public/                      # Static assets
 ├── src/                         # Main application source
-│   ├── app/                     # Next.js App Router
-│   │   ├── (auth)/              # Auth route group
-│   │   ├── (dashboard)/         # Protected dashboard group
-│   │   └── api/                 # Backend API routes
-│   ├── components/              # Reusable UI components
-│   ├── hooks/                   # Custom React hooks
-│   ├── lib/                     # Utilities and configurations
-│   ├── providers/               # React Context providers
+│   ├── app/                     # Next.js App Router (pages & API routes)
+│   ├── features/                # ✨ Feature-based modules (NEW)
+│   │   ├── accounts/            # Account management feature
+│   │   ├── dashboard/           # Dashboard feature
+│   │   └── transactions/        # Transaction feature (future)
+│   ├── shared/                  # ✨ Cross-cutting concerns (NEW)
+│   │   ├── hooks/               # Custom React hooks for data fetching
+│   │   ├── services/            # API service layer
+│   │   ├── utils/               # Formatting and utility functions
+│   │   └── constants/           # Application constants
+│   ├── components/              # UI Components
+│   │   ├── common/              # ✨ Reusable common components (NEW)
+│   │   ├── ui/                  # shadcn/ui primitives
+│   │   └── ...                  # Legacy and specialized components
+│   ├── lib/                     # Core utilities and configurations
+│   ├── db/                      # Database layer
 │   └── types/                   # TypeScript type definitions
+├── tests/                       # ✨ Consolidated test structure (NEW)
+│   ├── api/                     # API endpoint tests
+│   ├── components/              # Component tests
+│   └── lib/                     # Utility tests
 ├── docs/                        # Documentation
 ├── drizzle/                     # Database configuration
-├── .env.example                 # Environment template
-├── components.json              # shadcn/ui configuration
-├── package.json                 # Dependencies and scripts
-└── README.md                    # Project documentation
+└── [config files]               # Package.json, env files, etc.
 ```
+
+### Key Architecture Improvements
+- **Feature-Based Organization**: Related functionality grouped in `src/features/`
+- **Shared Utilities**: Common hooks, services, and utilities in `src/shared/`
+- **Consolidated Testing**: All tests organized in `tests/` directory
+- **Reusable Components**: Prop-driven components in `src/components/common/`
+- **Layered Architecture**: Clear separation between presentation, business logic, and data layers
 
 ## Development Workflow
 

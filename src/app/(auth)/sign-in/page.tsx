@@ -1,4 +1,4 @@
-import { SignInForm } from '@/components/sign-in-form';
+import { SignInForm } from '@/components/forms/auth';
 import { GalleryVerticalEnd } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';

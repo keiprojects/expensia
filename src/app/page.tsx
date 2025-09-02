@@ -1,9 +1,11 @@
-import Navbar from '@/components/global/Navbar';
+import Features from '@/components/sections/Features';
+import HeroSection from '@/components/sections/Hero';
 
 export default function Home() {
 	return (
-		<main className='container mx-auto p-4'>
-			<Navbar />
+		<main>
+			<HeroSection />
+			<Features />
 		</main>
 	);
 }

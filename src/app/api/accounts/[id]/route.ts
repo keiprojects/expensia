@@ -205,9 +205,11 @@ export async function PATCH(
 
 // DELETE /api/accounts/[id] - Delete account (hard delete, use deactivate endpoint instead)
 export async function DELETE(
-	_request: NextRequest,
-	{ params: _params }: { params: Promise<{ id: string }> }
+	request: NextRequest,
+	{ params }: { params: Promise<{ id: string }> }
 ) {
+	void request; // Acknowledged unused parameter
+	void params; // Acknowledged unused parameter
 	return NextResponse.json(
 		{
 			error: 'Not Allowed',

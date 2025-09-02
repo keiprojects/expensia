@@ -3,6 +3,8 @@ export type AccountType = 'REGULAR' | 'CASH' | 'SAVINGS' | 'CREDIT' | 'DEBT';
 
 // Transaction types
 export type TransactionType = 'credit' | 'debit';
+export type TransactionEntryType = 'INCOME' | 'EXPENSE' | 'TRANSFER';
+export type RecurrenceFrequency = 'DAILY' | 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY' | 'BIMONTHLY' | 'QUARTERLY' | 'SEMIANNUALLY' | 'ANNUALLY';
 
 // Account balance information
 export interface AccountBalance {
@@ -141,4 +143,151 @@ export interface BalanceSummary {
     netWorth: number;
   };
   accountCount: number;
+}
+
+// Dashboard-specific types for Story 1.3
+export interface DashboardSummaryResponse {
+  totalBalance: number;
+  balanceByType: Record<AccountType, number>;
+  accountSummaries: AccountSummary[];
+  recentActivity: RecentTransaction[];
+  perspective: 'netWorth' | 'liquidAssets' | 'debtFree';
+  balanceVisibility: boolean;
+}
+
+export interface AccountSummary {
+  id: string;
+  name: string;
+  type: AccountType;
+  currentBalance: number;
+  lastTransactionDate: Date | null;
+  isActive: boolean;
+  includeInNetWorth: boolean;
+}
+
+export interface RecentTransaction {
+  id: string;
+  date: Date;
+  description: string;
+  accountName: string;
+  accountId: string;
+  amount: number;
+  type: 'INCOME' | 'EXPENSE' | 'TRANSFER';
+  category: string | null;
+}
+
+export interface BalancePerspectiveConfig {
+  type: 'netWorth' | 'liquidAssets' | 'debtFree';
+  label: string;
+  description: string;
+  includeAccountTypes: AccountType[];
+}
+
+// Transaction Entry System Types (Story 2.1)
+export interface TransactionEntryRequest {
+  accountId: string;
+  amount: number;
+  type: TransactionEntryType;
+  description: string;
+  categoryId?: string;
+  date: Date;
+  notes?: string;
+}
+
+export interface TransactionEntryResponse {
+  id: string;
+  accountId: string;
+  amount: string;
+  type: TransactionEntryType;
+  description: string;
+  categoryId?: string;
+  date: Date;
+  notes?: string;
+  userId: string;
+  createdAt: Date;
+  updatedAt: Date;
+  balanceImpact: {
+    previousBalance: string;
+    newBalance: string;
+    changeAmount: string;
+  };
+}
+
+// Category System Types
+export interface Category {
+  id: string;
+  userId?: string;
+  name: string;
+  parentId?: string;
+  color?: string;
+  isSystem: boolean;
+  isActive: boolean;
+  transactionCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+  level?: number; // For flattened hierarchical display
+}
+
+export interface CategoryHierarchy {
+  id: string;
+  name: string;
+  color?: string;
+  level: number;
+  path: string[];
+  children?: CategoryHierarchy[];
+}
+
+// Recurring Transaction Types
+export interface RecurringTransaction {
+  id: string;
+  userId: string;
+  accountId: string;
+  name: string;
+  amount: number;
+  type: TransactionEntryType;
+  categoryId?: string;
+  frequency: RecurrenceFrequency;
+  startDate: Date;
+  endDate?: Date;
+  nextDueDate: Date;
+  isActive: boolean;
+  autoGenerate: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface RecurringTemplateRequest {
+  accountId: string;
+  name: string;
+  amount: number;
+  type: TransactionEntryType;
+  categoryId?: string;
+  frequency: RecurrenceFrequency;
+  startDate: Date;
+  endDate?: Date;
+  autoGenerate: boolean;
+}
+
+// Balance Preview Types
+export interface BalancePreview {
+  accountId: string;
+  accountName: string;
+  currentBalance: string;
+  projectedBalance: string;
+  changeAmount: string;
+  changeType: 'increase' | 'decrease';
+  netWorthImpact: string;
+}
+
+// Form Draft Types
+export interface TransactionDraft {
+  id: string;
+  accountId?: string;
+  amount?: number;
+  type?: TransactionEntryType;
+  description?: string;
+  categoryId?: string;
+  date?: Date;
+  notes?: string;
+  lastSaved: Date;
 }

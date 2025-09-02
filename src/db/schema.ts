@@ -6,6 +6,14 @@ export const accountTypeEnum = pgEnum('account_type', ['REGULAR', 'CASH', 'SAVIN
 // Transaction type enum
 export const transactionTypeEnum = pgEnum('transaction_type', ['credit', 'debit']);
 
+// Transaction entry type enum (for new transaction system)
+export const transactionEntryTypeEnum = pgEnum('transaction_entry_type', ['INCOME', 'EXPENSE', 'TRANSFER']);
+
+// Recurrence frequency enum
+export const recurrenceFrequencyEnum = pgEnum('recurrence_frequency', [
+  'DAILY', 'WEEKLY', 'BIWEEKLY', 'MONTHLY', 'BIMONTHLY', 'QUARTERLY', 'SEMIANNUALLY', 'ANNUALLY'
+]);
+
 export const user = pgTable('user', {
 	id: text('id').primaryKey(),
 	name: text('name').notNull(),
@@ -136,6 +144,81 @@ export const balanceHistory = pgTable('balance_history', {
 	changeAmount: decimal('change_amount', { precision: 12, scale: 2 }).notNull(),
 	changeType: transactionTypeEnum('change_type').notNull(),
 	calculatedAt: timestamp('calculated_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+});
+
+// Categories table for transaction categorization
+export const category = pgTable('category', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	userId: text('user_id')
+		.references(() => user.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	parentId: uuid('parent_id'),
+	color: text('color'),
+	isSystem: boolean('is_system').notNull().default(false),
+	isActive: boolean('is_active').notNull().default(true),
+	transactionCount: integer('transaction_count').notNull().default(0),
+	createdAt: timestamp('created_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+	updatedAt: timestamp('updated_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+});
+
+// Recurring transactions template table
+export const recurringTransaction = pgTable('recurring_transaction', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	accountId: uuid('account_id')
+		.notNull()
+		.references(() => financialAccount.id, { onDelete: 'cascade' }),
+	name: text('name').notNull(),
+	amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+	type: transactionEntryTypeEnum('type').notNull(),
+	categoryId: uuid('category_id')
+		.references(() => category.id, { onDelete: 'set null' }),
+	frequency: recurrenceFrequencyEnum('frequency').notNull(),
+	startDate: timestamp('start_date').notNull(),
+	endDate: timestamp('end_date'),
+	nextDueDate: timestamp('next_due_date').notNull(),
+	isActive: boolean('is_active').notNull().default(true),
+	autoGenerate: boolean('auto_generate').notNull().default(false),
+	createdAt: timestamp('created_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+	updatedAt: timestamp('updated_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+});
+
+// Enhanced transactions table with new entry system support
+export const transactionEntry = pgTable('transaction_entry', {
+	id: uuid('id').defaultRandom().primaryKey(),
+	accountId: uuid('account_id')
+		.notNull()
+		.references(() => financialAccount.id, { onDelete: 'cascade' }),
+	amount: decimal('amount', { precision: 12, scale: 2 }).notNull(),
+	type: transactionEntryTypeEnum('type').notNull(),
+	description: text('description').notNull(),
+	categoryId: uuid('category_id')
+		.references(() => category.id, { onDelete: 'set null' }),
+	date: timestamp('date').notNull(),
+	notes: text('notes'),
+	transferPairId: uuid('transfer_pair_id'),
+	recurringTransactionId: uuid('recurring_transaction_id')
+		.references(() => recurringTransaction.id, { onDelete: 'set null' }),
+	isRecurring: boolean('is_recurring').notNull().default(false),
+	userId: text('user_id')
+		.notNull()
+		.references(() => user.id, { onDelete: 'cascade' }),
+	createdAt: timestamp('created_at')
+		.$defaultFn(() => new Date())
+		.notNull(),
+	updatedAt: timestamp('updated_at')
 		.$defaultFn(() => new Date())
 		.notNull(),
 });

@@ -5,6 +5,7 @@ import { financialAccount } from '@/db/schema';
 import { createAccountSchema } from '@/lib/validation';
 import { eq, and } from 'drizzle-orm';
 import { ZodError } from 'zod';
+import { CacheManager } from '@/lib/cache';
 
 // POST /api/accounts - Create new account
 export async function POST(request: NextRequest) {
@@ -57,6 +58,9 @@ export async function POST(request: NextRequest) {
 			})
 			.returning();
 
+		// Revalidate all account and dashboard caches
+		CacheManager.revalidateAccounts();
+
 		return NextResponse.json(
 			{
 				success: true,
@@ -102,7 +106,9 @@ export async function POST(request: NextRequest) {
 	}
 }
 
-// GET /api/accounts - List user accounts
+// GET /api/accounts - List user accounts  
+export const revalidate = 600; // 10 minutes
+
 export async function GET(request: NextRequest) {
 	try {
 		const session = await auth.api.getSession({ headers: request.headers });
@@ -149,11 +155,20 @@ export async function GET(request: NextRequest) {
 			return acc;
 		}, {} as Record<string, unknown[]>);
 
-		return NextResponse.json({
+		const response = NextResponse.json({
 			success: true,
 			accounts: groupedAccounts,
 			totalAccounts: accounts.length,
 		});
+
+		// Set cache headers and tags
+		response.headers.set('Cache-Control', 'private, s-maxage=300, stale-while-revalidate=600');
+		
+		// Add cache tags for targeted revalidation
+		const userCacheTag = CacheManager.getUserCacheTag(session.user.id, 'ACCOUNTS');
+		response.headers.set('Cache-Tags', `accounts,${userCacheTag}`);
+
+		return response;
 	} catch (error) {
 		console.error('Account listing error:', error);
 		return NextResponse.json(
